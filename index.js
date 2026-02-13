@@ -19,11 +19,13 @@ const publicDir = path.join(__dirname, "..");
 app.use(express.static(publicDir));
 
 // Route catch-all để serve index.html cho mọi route không phải API
-app.get("*", (req, res) => {
+// Sử dụng pattern hợp lệ cho Express 5.x
+app.use((req, res, next) => {
   // Bỏ qua các route API
   if (req.path.startsWith("/api/")) {
-    return res.status(404).json({ error: "Not found" });
+    return next();
   }
+  // Serve index.html cho các route khác
   res.sendFile(path.join(publicDir, "index.html"));
 });
 
