@@ -18,6 +18,15 @@ app.use(express.json());
 const publicDir = path.join(__dirname, "..");
 app.use(express.static(publicDir));
 
+// Route catch-all để serve index.html cho mọi route không phải API
+app.get("*", (req, res) => {
+  // Bỏ qua các route API
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ error: "Not found" });
+  }
+  res.sendFile(path.join(publicDir, "index.html"));
+});
+
 // Cấu hình transporter gửi email
 // Cần cấu hình các biến môi trường sau trong file .env (cùng thư mục với index.js):
 // EMAIL_HOST, EMAIL_PORT, EMAIL_SECURE, EMAIL_USER, EMAIL_PASS, EMAIL_TO
@@ -111,7 +120,13 @@ Bạn có thể coi đây là tín hiệu: quà và lời chúc đã được nh
   );
 });
 
-app.listen(PORT, () => {
-  console.log(`Valentine server đang chạy tại http://localhost:${PORT}`);
-});
+// Export app cho Vercel serverless functions
+module.exports = app;
+
+// Chỉ chạy server khi không phải trên Vercel (local development)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Valentine server đang chạy tại http://localhost:${PORT}`);
+  });
+}
 
